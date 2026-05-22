@@ -7,6 +7,8 @@ import type {
   UTXO,
   FeeRate,
   ExchangeRates,
+  MempoolAddressStats,
+  MempoolEntry,
   MempoolTx,
   OrdOutput,
   OrdTx,
@@ -77,6 +79,23 @@ export const api = {
     return fetchWithRetry<UTXO[]>(`${CONFIG.MEMPOOL_API_PREFIX}/address/${address}/utxo`);
   },
 
+  async getAddressStats(address: string): Promise<MempoolAddressStats> {
+    return fetchWithRetry<MempoolAddressStats>(`${CONFIG.MEMPOOL_API_PREFIX}/address/${address}`);
+  },
+
+  async getAddressMempoolTransactions(address: string, maxTxs = 2000): Promise<MempoolTx[]> {
+    return fetchWithRetry<MempoolTx[]>(
+      `${CONFIG.MEMPOOL_API_PREFIX}/address/${address}/txs/mempool?max_txs=${maxTxs}`
+    );
+  },
+
+  async getAddressChainTransactions(address: string, afterTxid?: string, maxTxs = 1000): Promise<MempoolTx[]> {
+    const cursor = afterTxid ? `/${afterTxid}` : '';
+    return fetchWithRetry<MempoolTx[]>(
+      `${CONFIG.MEMPOOL_API_PREFIX}/address/${address}/txs/chain${cursor}?max_txs=${maxTxs}`
+    );
+  },
+
   // Fetch outspend status
   async getOutspend(txid: string, vout: number): Promise<Outspend> {
     return fetchWithRetry<Outspend>(`${CONFIG.MEMPOOL_API_PREFIX}/tx/${txid}/outspend/${vout}`);
@@ -88,6 +107,10 @@ export const api = {
 
   async getOrdTransaction(txid: string): Promise<OrdTx> {
     return fetchWithRetry<OrdTx>(`${CONFIG.ORD_API_URL}/tx/${txid}`);
+  },
+
+  async getMempoolEntry(txid: string): Promise<MempoolEntry> {
+    return fetchWithRetry<MempoolEntry>(`${CONFIG.ORD_API_URL}/tx/mempool/${txid}`);
   },
 
   // Fetch Magic Eden token data

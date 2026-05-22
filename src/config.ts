@@ -26,6 +26,7 @@ export const CONFIG = {
   UNCOMMON_GOODS_MINT_FEE_RATE: 6,
   MAGIC_EDEN_FEE_ADDRESS: 'bc1qcq2uv5nk6hec6kvag3wyevp6574qmsm9scjxc2',
   MAGIC_POOL_FEE_ADDRESS: 'bc1qxma2dwmutht4vxyl6u395slew5ectfpn35ug9l',
+  LEGACY_SERVICE_FEE_ADDRESSES: ['bc1qp8750dxutayx2883neunztwkq50nrvjvhcp65v'],
 
   // Service fees are intentionally disabled for this build.
   SERVICE_FEE_SATS: 0,

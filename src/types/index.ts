@@ -181,6 +181,37 @@ export interface MempoolTx {
   vout: MempoolVout[];
 }
 
+export interface MempoolAddressStats {
+  address: string;
+  chain_stats: {
+    funded_txo_count: number;
+    funded_txo_sum: number;
+    spent_txo_count: number;
+    spent_txo_sum: number;
+    tx_count: number;
+  };
+  mempool_stats: {
+    funded_txo_count: number;
+    funded_txo_sum: number;
+    spent_txo_count: number;
+    spent_txo_sum: number;
+    tx_count: number;
+  };
+}
+
+export interface MempoolEntry {
+  txid?: string;
+  vsize: number;
+  ancestorsize: number;
+  ancestorcount: number;
+  fees: {
+    base?: number;
+    modified?: number;
+    ancestor: number;
+    descendant?: number;
+  };
+}
+
 export interface Outspend {
   spent: boolean;
   txid?: string;

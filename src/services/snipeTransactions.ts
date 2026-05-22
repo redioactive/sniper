@@ -14,7 +14,7 @@ import { api } from './api';
 import type { MempoolTx, UTXO, WalletAddress, WalletRuntime } from '../types';
 
 type SnipeKind = 'rune' | 'inscription';
-type SignInputs = Record<string, number[]>;
+export type SignInputs = Record<string, number[]>;
 
 interface SnipePreviewLike {
   kind: SnipeKind;
@@ -64,18 +64,18 @@ interface SnipePlan {
   feeRate: number;
 }
 
-interface WalletScripts {
+export interface WalletScripts {
   script: Uint8Array;
   redeemScript?: Uint8Array;
   witnessScript?: Uint8Array;
   tapInternalKey?: Uint8Array;
 }
 
-interface SignedPsbt {
+export interface SignedPsbt {
   psbtBase64: string;
 }
 
-interface PsbtToSign {
+export interface PsbtToSign {
   psbtBase64: string;
   inputsToSign: Array<{ address: string; signingIndexes: number[] }>;
 }
@@ -87,7 +87,7 @@ export interface SnipeExecutionResult {
 }
 
 const RBF_SEQUENCE = 0xfffffffd;
-const TX_OPTS = {
+export const TX_OPTS = {
   allowUnknownOutputs: true,
   allowUnknownInputs: true,
   allowLegacyWitnessUtxo: true,
@@ -97,7 +97,7 @@ const sats = (value: number | bigint | undefined) => BigInt(value ?? 0);
 
 const asSats = (value: bigint | number | undefined) => BigInt(value ?? 0);
 
-const addressInputSize = (address?: string) => {
+export const addressInputSize = (address?: string) => {
   if (!address) return 57.5;
   if (address.startsWith('1')) return 148;
   if (address.startsWith('3')) return 91;
@@ -106,7 +106,7 @@ const addressInputSize = (address?: string) => {
   return 57.5;
 };
 
-const addressOutputSize = (address?: string) => {
+export const addressOutputSize = (address?: string) => {
   if (!address) return 43;
   if (address.startsWith('1')) return 34;
   if (address.startsWith('3')) return 32;
@@ -251,7 +251,7 @@ const publicKeyBytes = (address: WalletAddress) => {
   return bytes;
 };
 
-const scriptsForAddress = (address: WalletAddress): WalletScripts => {
+export const scriptsForAddress = (address: WalletAddress): WalletScripts => {
   const pubKey = publicKeyBytes(address);
   if (address.address.startsWith('bc1p')) {
     const internalKey = pubKey.length === 33 ? pubKey.slice(1) : pubKey;
@@ -282,7 +282,7 @@ const scriptsForAddress = (address: WalletAddress): WalletScripts => {
   return { script: OutScript.encode(decoded) };
 };
 
-const walletInput = (
+export const walletInput = (
   address: WalletAddress,
   utxo: { txid: string; vout: number; value: number | bigint }
 ) => {
@@ -298,7 +298,7 @@ const walletInput = (
   };
 };
 
-const addWalletInput = (
+export const addWalletInput = (
   tx: Transaction,
   address: WalletAddress,
   utxo: { txid: string; vout: number; value: number | bigint }
@@ -382,7 +382,7 @@ const signPsbtWithTokenProvider = async (
   throw new Error('钱包没有提供 PSBT 签名方法。');
 };
 
-const signPsbt = async (wallet: WalletRuntime, psbt: Uint8Array, signInputs: SignInputs): Promise<SignedPsbt> => {
+export const signPsbt = async (wallet: WalletRuntime, psbt: Uint8Array, signInputs: SignInputs): Promise<SignedPsbt> => {
   if (wallet.profile.provider === 'unisat') {
     const unisat = window.unisat;
     if (!unisat?.signPsbt) throw new Error('Unisat 的 signPsbt 不可用。');
@@ -419,7 +419,7 @@ const signPsbt = async (wallet: WalletRuntime, psbt: Uint8Array, signInputs: Sig
   return signPsbtWithTokenProvider(provider, psbt, signInputs);
 };
 
-const signMultiplePsbts = async (wallet: WalletRuntime, entries: PsbtToSign[]): Promise<SignedPsbt[]> => {
+export const signMultiplePsbts = async (wallet: WalletRuntime, entries: PsbtToSign[]): Promise<SignedPsbt[]> => {
   if (!entries.length) return [];
 
   if (wallet.profile.provider === 'unisat' && window.unisat?.signPsbts) {
@@ -468,7 +468,7 @@ const signMultiplePsbts = async (wallet: WalletRuntime, entries: PsbtToSign[]): 
 const isFinalInput = (input: ReturnType<Transaction['getInput']>) =>
   Boolean(input.finalScriptWitness?.length || input.finalScriptSig?.length);
 
-const finalizeInputs = (tx: Transaction, indexes: number[]) => {
+export const finalizeInputs = (tx: Transaction, indexes: number[]) => {
   for (const index of indexes) {
     if (!isFinalInput(tx.getInput(index))) tx.finalizeIdx(index);
   }
@@ -494,7 +494,7 @@ const copyOriginalWitness = (
   );
 };
 
-const ensureFinal = (tx: Transaction) => {
+export const ensureFinal = (tx: Transaction) => {
   if (!tx.isFinal) throw new Error('钱包返回的 PSBT 仍包含未完成签名的输入。');
 };
 

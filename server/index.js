@@ -90,7 +90,17 @@ app.get('/api/mempool/address/:address/txs/mempool', async (req, res) => {
 });
 
 app.get('/api/mempool/address/:address/txs/chain', async (req, res) => {
-  await proxyRequest(req, res, `${CONFIG.mempoolAPIPrefix}/address/${req.params.address}/txs/chain`);
+  const maxTxs = req.query.max_txs || 50;
+  await proxyRequest(req, res, `${CONFIG.mempoolAPIPrefix}/address/${req.params.address}/txs/chain?max_txs=${maxTxs}`);
+});
+
+app.get('/api/mempool/address/:address/txs/chain/:afterTxid', async (req, res) => {
+  const maxTxs = req.query.max_txs || 50;
+  await proxyRequest(
+    req,
+    res,
+    `${CONFIG.mempoolAPIPrefix}/address/${req.params.address}/txs/chain/${req.params.afterTxid}?max_txs=${maxTxs}`
+  );
 });
 
 app.post('/api/mempool/tx', async (req, res) => {
@@ -133,6 +143,10 @@ app.get('/api/ord/outputs/:address', async (req, res) => {
 
 app.get('/api/ord/tx/:txid', async (req, res) => {
   await proxyRequest(req, res, `${CONFIG.ordApiURL}/tx/${req.params.txid}`);
+});
+
+app.get('/api/ord/tx/mempool/:txid', async (req, res) => {
+  await proxyRequest(req, res, `${CONFIG.ordApiURL}/tx/mempool/${req.params.txid}`);
 });
 
 app.post('/api/ord/pushtx', async (req, res) => {
